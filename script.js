@@ -546,44 +546,90 @@ window.addEventListener('load', () => {
     if (history.state && history.state.y) window.scrollTo(0, history.state.y);
 });
 
-navLinks.forEach(link => {
-    // Hover previews (target lock + arrow turning to face the waypoint) are for
-    // mouse users only. On touch, iOS fires these on the tap itself; the lock
-    // fading in reads to Safari as hover-revealed content, so it can swallow
-    // that first tap, and the stale lock lingers after the drawer closes.
-    if (!canHover.matches) return;
+// Hover preview of a section: its pip lights up, the target bar shows and the
+// arrow turns in place to face it. From a nav link, red brackets lock onto the
+// pip. From the pip itself, the reticle cursor clamps onto it instead, its nav
+// link highlights, and a holographic label beside it names where it leads.
+const targetIndicator = document.getElementById('target-lock-indicator');
+const minimapSvg = document.querySelector('.minimap');
+const pipHits = document.querySelectorAll('.pip-hit');
+const pipLabel = document.getElementById('pip-label');
+const PIP_LABEL_GAP = 18;   // px from the pip's centre to the label, past the reticle
 
-    link.addEventListener('mouseenter', () => {
-        const sectionId = link.dataset.section;
+// The label always floats to the right of its pip, spilling past the map's
+// edge for pips on the right half
+function showPipLabel(sectionId, label) {
+    const { x, y } = waypoints[sectionId];
+    const scale = minimapSvg.getBoundingClientRect().width / 200;
+    pipLabel.textContent = label;
+    pipLabel.style.left = `${x * scale + PIP_LABEL_GAP}px`;
+    pipLabel.style.top = `${y * scale}px`;
+    pipLabel.classList.add('visible');
+}
+
+function previewSection(sectionId, fromPip) {
+    const waypoint = document.querySelector(`.waypoint[data-section="${sectionId}"]`);
+    waypoint.classList.add('previewed');
+    if (targetIndicator && sectionId !== currentSection) {
+        targetIndicator.setAttribute('opacity', '1');
+    }
+
+    if (fromPip) {
+        if (window.Reticle) window.Reticle.lock(waypoint.getBoundingClientRect());
+        document.querySelector(`.nav-link[data-section="${sectionId}"]`).classList.add('pip-hover');
+        showPipLabel(sectionId, fromPip.dataset.label);
+    } else {
         const lockElement = document.querySelector(`.waypoint-lock[data-section="${sectionId}"]`);
-        const targetIndicator = document.getElementById('target-lock-indicator');
-
         if (lockElement) lockElement.classList.add('active');
-        if (targetIndicator && sectionId !== currentSection) {
-            targetIndicator.setAttribute('opacity', '1');
-        }
+    }
 
-        // Rotate arrow in place to face the hovered waypoint
-        if (sectionId !== currentSection) {
-            const hoverAngle = calculateAngle(currentSection, sectionId);
-            const pos = waypoints[currentSection];
-            setArrowTransform(pos.x, pos.y, hoverAngle);
+    if (sectionId !== currentSection) {
+        const pos = waypoints[currentSection];
+        setArrowTransform(pos.x, pos.y, calculateAngle(currentSection, sectionId));
+    }
+}
+
+function endPreview(sectionId) {
+    const lockElement = document.querySelector(`.waypoint-lock[data-section="${sectionId}"]`);
+    if (lockElement) lockElement.classList.remove('active');
+    document.querySelector(`.waypoint[data-section="${sectionId}"]`).classList.remove('previewed');
+    if (targetIndicator) targetIndicator.setAttribute('opacity', '0');
+    document.querySelector(`.nav-link[data-section="${sectionId}"]`).classList.remove('pip-hover');
+    pipLabel.classList.remove('visible');
+    if (window.Reticle) window.Reticle.lock(null);
+
+    // Restore arrow to last travel direction
+    const pos = waypoints[currentSection];
+    setArrowTransform(pos.x, pos.y, travelAngle);
+}
+
+// Hover previews are for mouse users only. On touch, iOS fires these on the tap
+// itself; the lock fading in reads to Safari as hover-revealed content, so it
+// can swallow that first tap, and the stale lock lingers after the drawer closes.
+if (canHover.matches) {
+    navLinks.forEach(link => {
+        link.addEventListener('mouseenter', () => previewSection(link.dataset.section));
+        link.addEventListener('mouseleave', () => endPreview(link.dataset.section));
+    });
+    pipHits.forEach(pip => {
+        pip.addEventListener('mouseenter', () => previewSection(pip.dataset.section, pip));
+        pip.addEventListener('mouseleave', () => endPreview(pip.dataset.section));
+    });
+}
+
+// A pip goes where its nav link goes. Cmd/Ctrl/Shift and middle clicks open a
+// new tab, as they would on the link.
+pipHits.forEach(pip => {
+    const path = sectionInfo[pip.dataset.section].path;
+    pip.addEventListener('click', (e) => {
+        if (isPlainClick(e)) {
+            navigate(path);
+        } else if (e.button === 0) {
+            window.open(path, '_blank');
         }
     });
-
-    link.addEventListener('mouseleave', () => {
-        const sectionId = link.dataset.section;
-        const lockElement = document.querySelector(`.waypoint-lock[data-section="${sectionId}"]`);
-        const targetIndicator = document.getElementById('target-lock-indicator');
-
-        if (lockElement) lockElement.classList.remove('active');
-        if (targetIndicator) {
-            targetIndicator.setAttribute('opacity', '0');
-        }
-
-        // Restore arrow to last travel direction
-        const pos = waypoints[currentSection];
-        setArrowTransform(pos.x, pos.y, travelAngle);
+    pip.addEventListener('auxclick', (e) => {
+        if (e.button === 1) window.open(path, '_blank');
     });
 });
 

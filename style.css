@@ -234,7 +234,8 @@ nav {
     letter-spacing: 1px;
 }
 
-.nav-link:hover {
+.nav-link:hover,
+.nav-link.pip-hover {
     background: rgba(255, 255, 255, 0.08);
     border-color: var(--border-color);
     padding-left: 16px;
@@ -1205,6 +1206,82 @@ body.mode-retro .nav-link.active {
     stroke: #ff0000;
     stroke-width: 1.5;
     fill: none;
+}
+
+/* A previewed pip lights up fully, over the dimmed inline opacity moveHud sets */
+.waypoint.previewed {
+    opacity: 1 !important;
+}
+
+/* Pips are links: a wider invisible ring takes the pointer for each one */
+.pip-hit {
+    fill: transparent;
+    pointer-events: all;
+    cursor: pointer;
+}
+
+/* Pip label: a hologram projected over the map to the right of a hovered pip,
+   naming the nav item it leads to. It takes the theme's accent, so it's cyan,
+   phosphor green, neon cyan or Kaneda's lightning green, on a solid dark fill
+   of the same hue so it stays readable over the map and the page. A short
+   leader line runs from the reticle to the label. */
+.minimap-container {
+    position: relative;
+}
+
+.pip-label {
+    --holo: var(--accent-color);
+    position: absolute;
+    translate: 0 -50%;
+    padding: 4px 9px 3px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 2.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--holo) 35%, #ffffff);   /* pale core, lit from within */
+    text-shadow: 0 0 6px color-mix(in srgb, var(--holo) 70%, transparent);
+    background: linear-gradient(to right,
+        color-mix(in srgb, var(--holo) 24%, #000000),
+        color-mix(in srgb, var(--holo) 10%, #000000));
+    border: 1px solid color-mix(in srgb, var(--holo) 50%, #000000);
+    border-left: 2px solid var(--holo);
+    box-shadow:
+        0 0 14px color-mix(in srgb, var(--holo) 35%, transparent),
+        inset 0 0 10px color-mix(in srgb, var(--holo) 18%, transparent);
+    transform-origin: left center;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 2;
+}
+
+/* Leader line from the reticle's edge to the label */
+.pip-label::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: 7px;
+    height: 1px;
+    background: var(--holo);
+    box-shadow: 0 0 4px var(--holo);
+}
+
+/* It flickers on like a projection catching */
+.pip-label.visible {
+    opacity: 1;
+    animation: holo-in 0.24s steps(1, end);
+}
+
+@keyframes holo-in {
+    0%   { opacity: 0.2; scale: 0.5 1; }
+    25%  { opacity: 0.9; scale: 1 1; }
+    45%  { opacity: 0.35; }
+    65%  { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pip-label.visible { animation: none; }
 }
 
 /* Target Lock Indicator */

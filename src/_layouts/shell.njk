@@ -146,78 +146,21 @@
                     <!-- Navigation trail (drawn behind waypoints) -->
                     <g id="nav-trail"></g>
 
-                    <!-- Waypoints: home(50,50) about(150,50) studies(100,80) blog(50,120) photos(150,120) resume(100,155) -->
-                    <circle class="waypoint" data-section="home"{% if hud.id == "home" %} style="opacity: 1"{% endif %} cx="50" cy="50" r="4" fill="white"/>
-                    <g class="waypoint-lock" data-section="home">
-                        <line x1="42" y1="42" x2="42" y2="47" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="42" y1="42" x2="47" y2="42" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="58" y1="42" x2="58" y2="47" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="53" y1="42" x2="58" y2="42" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="42" y1="58" x2="42" y2="53" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="42" y1="58" x2="47" y2="58" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="58" y1="58" x2="58" y2="53" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="53" y1="58" x2="58" y2="58" stroke="#ff0000" stroke-width="1.5"/>
+                    <!-- Waypoints, placed from src/_data/sections.json -->
+                    {%- for s in sections %}
+                    {%- set l = s.x - 8 %}{% set r = s.x + 8 %}{% set t = s.y - 8 %}{% set b = s.y + 8 %}
+                    <circle class="waypoint" data-section="{{ s.id }}"{% if hud.id == s.id %} style="opacity: 1"{% endif %} cx="{{ s.x }}" cy="{{ s.y }}" r="4" fill="white"/>
+                    <g class="waypoint-lock" data-section="{{ s.id }}">
+                        <line x1="{{ l }}" y1="{{ t }}" x2="{{ l }}" y2="{{ t + 5 }}" stroke="#ff0000" stroke-width="1.5"/>
+                        <line x1="{{ l }}" y1="{{ t }}" x2="{{ l + 5 }}" y2="{{ t }}" stroke="#ff0000" stroke-width="1.5"/>
+                        <line x1="{{ r }}" y1="{{ t }}" x2="{{ r }}" y2="{{ t + 5 }}" stroke="#ff0000" stroke-width="1.5"/>
+                        <line x1="{{ r - 5 }}" y1="{{ t }}" x2="{{ r }}" y2="{{ t }}" stroke="#ff0000" stroke-width="1.5"/>
+                        <line x1="{{ l }}" y1="{{ b }}" x2="{{ l }}" y2="{{ b - 5 }}" stroke="#ff0000" stroke-width="1.5"/>
+                        <line x1="{{ l }}" y1="{{ b }}" x2="{{ l + 5 }}" y2="{{ b }}" stroke="#ff0000" stroke-width="1.5"/>
+                        <line x1="{{ r }}" y1="{{ b }}" x2="{{ r }}" y2="{{ b - 5 }}" stroke="#ff0000" stroke-width="1.5"/>
+                        <line x1="{{ r - 5 }}" y1="{{ b }}" x2="{{ r }}" y2="{{ b }}" stroke="#ff0000" stroke-width="1.5"/>
                     </g>
-
-                    <circle class="waypoint" data-section="about"{% if hud.id == "about" %} style="opacity: 1"{% endif %} cx="150" cy="50" r="4" fill="white"/>
-                    <g class="waypoint-lock" data-section="about">
-                        <line x1="142" y1="42" x2="142" y2="47" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="142" y1="42" x2="147" y2="42" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="158" y1="42" x2="158" y2="47" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="153" y1="42" x2="158" y2="42" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="142" y1="58" x2="142" y2="53" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="142" y1="58" x2="147" y2="58" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="158" y1="58" x2="158" y2="53" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="153" y1="58" x2="158" y2="58" stroke="#ff0000" stroke-width="1.5"/>
-                    </g>
-
-                    <circle class="waypoint" data-section="studies"{% if hud.id == "studies" %} style="opacity: 1"{% endif %} cx="100" cy="80" r="4" fill="white"/>
-                    <g class="waypoint-lock" data-section="studies">
-                        <line x1="92" y1="72" x2="92" y2="77" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="92" y1="72" x2="97" y2="72" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="108" y1="72" x2="108" y2="77" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="103" y1="72" x2="108" y2="72" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="92" y1="88" x2="92" y2="83" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="92" y1="88" x2="97" y2="88" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="108" y1="88" x2="108" y2="83" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="103" y1="88" x2="108" y2="88" stroke="#ff0000" stroke-width="1.5"/>
-                    </g>
-
-                    <circle class="waypoint" data-section="blog"{% if hud.id == "blog" %} style="opacity: 1"{% endif %} cx="50" cy="120" r="4" fill="white"/>
-                    <g class="waypoint-lock" data-section="blog">
-                        <line x1="42" y1="112" x2="42" y2="117" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="42" y1="112" x2="47" y2="112" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="58" y1="112" x2="58" y2="117" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="53" y1="112" x2="58" y2="112" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="42" y1="128" x2="42" y2="123" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="42" y1="128" x2="47" y2="128" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="58" y1="128" x2="58" y2="123" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="53" y1="128" x2="58" y2="128" stroke="#ff0000" stroke-width="1.5"/>
-                    </g>
-
-                    <circle class="waypoint" data-section="photos"{% if hud.id == "photos" %} style="opacity: 1"{% endif %} cx="150" cy="120" r="4" fill="white"/>
-                    <g class="waypoint-lock" data-section="photos">
-                        <line x1="142" y1="112" x2="142" y2="117" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="142" y1="112" x2="147" y2="112" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="158" y1="112" x2="158" y2="117" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="153" y1="112" x2="158" y2="112" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="142" y1="128" x2="142" y2="123" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="142" y1="128" x2="147" y2="128" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="158" y1="128" x2="158" y2="123" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="153" y1="128" x2="158" y2="128" stroke="#ff0000" stroke-width="1.5"/>
-                    </g>
-
-                    <circle class="waypoint" data-section="resume"{% if hud.id == "resume" %} style="opacity: 1"{% endif %} cx="100" cy="155" r="4" fill="white"/>
-                    <g class="waypoint-lock" data-section="resume">
-                        <line x1="92" y1="147" x2="92" y2="152" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="92" y1="147" x2="97" y2="147" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="108" y1="147" x2="108" y2="152" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="103" y1="147" x2="108" y2="147" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="92" y1="163" x2="92" y2="158" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="92" y1="163" x2="97" y2="163" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="108" y1="163" x2="108" y2="158" stroke="#ff0000" stroke-width="1.5"/>
-                        <line x1="103" y1="163" x2="108" y2="163" stroke="#ff0000" stroke-width="1.5"/>
-                    </g>
+                    {%- endfor %}
 
                     
                     <!-- Kaneda: lightning thrown off the arrow -->
@@ -231,6 +174,15 @@
 
                     <!-- Arrow indicator -->
                     <polygon id="arrow" points="0,-8 -6,8 6,8" transform="translate({{ hud.x }}, {{ hud.y }}) rotate(0)"/>
+
+                    <!-- Pip hit areas: wider than the pips so they're easy to point at,
+                         and drawn over the arrow so the current pip answers too. Mouse
+                         and touch only; keyboard users have the nav links below. -->
+                    <g id="pip-hits" aria-hidden="true">
+                        {%- for s in sections %}
+                        <circle class="pip-hit" data-section="{{ s.id }}" data-label="{{ s.label }}" cx="{{ s.x }}" cy="{{ s.y }}" r="13"/>
+                        {%- endfor %}
+                    </g>
                     
                     <!-- Target Lock Indicator -->
                     <g id="target-lock-indicator" opacity="0">
@@ -238,6 +190,8 @@
                         <text id="target-lock-text" x="100" y="186" text-anchor="middle" fill="white" font-family="'Share Tech Mono', monospace" font-size="10" letter-spacing="2">TARGET: LOCKED</text>
                     </g>
                 </svg>
+                <!-- Holographic label: names the nav item a hovered pip leads to -->
+                <div class="pip-label" id="pip-label" aria-hidden="true"></div>
             </div>
             
             <div class="nav-panel">

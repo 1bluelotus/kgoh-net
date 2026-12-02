@@ -394,9 +394,9 @@ body.mode-retro .nav-link.active {
     object-fit: contain;
 }
 
-/* When the column is too narrow for a readable strip of text beside the
-   photo, stack the photo above the text instead of wrapping. */
-@container (max-width: 480px) {
+/* When the column is too narrow for the bio to sit fully beside the photo,
+   stack the photo above the text instead of letting lines wrap under it. */
+@container (max-width: 600px) {
     .profile-photo-wrap {
         float: none;
         width: fit-content;

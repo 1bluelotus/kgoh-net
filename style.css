@@ -467,38 +467,64 @@ body.mode-retro .nav-link.active {
 .latest-projects-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 36px 24px;
     max-width: 720px;
 }
 
+/* No box: each card is just its banner and two lines of text, so the HUD
+   panels are the only boxes on the page and the work reads as content. */
 .latest-project-card {
     display: flex;
     flex-direction: column;
-    background: var(--panel-bg);
-    border: var(--border-width) solid var(--border-color);
     text-decoration: none;
     color: var(--text-color);
-    overflow: hidden;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
     cursor: pointer;
 }
 
-.latest-project-card:hover {
-    border-color: var(--accent-color);
-    box-shadow: 0 0 14px rgba(0, 255, 255, 0.5), 0 0 30px rgba(0, 255, 255, 0.2);
+/* The banner gets an outline in the theme's accent colour, cut at the HUD's
+   45° on all four corners, so dark banners still hold their edge against the
+   black page. The outline is a clipped layer behind the image, inset by
+   --outline; the image follows the same cut a hair smaller (a shape on the
+   frame only: the image itself is untouched). The hover glow sits on this
+   wrapper because a clipped element can't cast a shadow past its own clip. */
+.latest-project-media {
+    --cut: 12px;
+    --outline: 1px;
+    --cut-inner: calc(var(--cut) - var(--outline) * 0.6);   /* keeps the cut line an even width */
+    position: relative;
+    display: block;
+    padding: var(--outline);
+    transition: filter 0.3s ease;
+}
+
+.latest-project-media::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-color);
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+                       calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+
+.latest-project-card:hover .latest-project-media,
+.latest-project-card:focus-visible .latest-project-media {
+    filter: var(--chamfer-glow-hover);
 }
 
 .latest-project-img {
+    position: relative;
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    border-bottom: 1px solid var(--border-color);
+    background: var(--page-bg);
+    clip-path: polygon(var(--cut-inner) 0, calc(100% - var(--cut-inner)) 0, 100% var(--cut-inner), 100% calc(100% - var(--cut-inner)),
+                       calc(100% - var(--cut-inner)) 100%, var(--cut-inner) 100%, 0 calc(100% - var(--cut-inner)), 0 var(--cut-inner));
 }
 
 .latest-project-info {
-    padding: 14px 16px 16px;
+    padding-top: 14px;
 }
 
 .latest-project-title {
@@ -1388,14 +1414,12 @@ body.mode-retro .weapon-slot:hover {
 }
 
 body.mode-retro .blog-card,
-body.mode-retro .project-card,
-body.mode-retro .latest-project-card {
+body.mode-retro .project-card {
     box-shadow: none;
 }
 
 body.mode-retro .blog-card:hover,
-body.mode-retro .project-card:hover,
-body.mode-retro .latest-project-card:hover {
+body.mode-retro .project-card:hover {
     box-shadow: 0 0 18px #33ff33, 0 0 36px rgba(51, 255, 51, 0.3);
 }
 
@@ -1447,14 +1471,12 @@ body.mode-neon .hud-nav.drawer-open {
 }
 
 body.mode-neon .blog-card,
-body.mode-neon .project-card,
-body.mode-neon .latest-project-card {
+body.mode-neon .project-card {
     box-shadow: 0 0 6px rgba(255, 0, 110, 0.2);
 }
 
 body.mode-neon .blog-card:hover,
-body.mode-neon .project-card:hover,
-body.mode-neon .latest-project-card:hover {
+body.mode-neon .project-card:hover {
     box-shadow: 0 0 14px #ff006e, 0 0 30px rgba(255, 0, 110, 0.4);
 }
 
@@ -2381,8 +2403,7 @@ body.mode-neon .display-mode:hover,
 body.mode-neon .audio-panel:hover,
 body.mode-neon .weapon-slot:hover,
 body.mode-neon .blog-card:hover,
-body.mode-neon .project-card:hover,
-body.mode-neon .latest-project-card:hover {
+body.mode-neon .project-card:hover {
     animation: glitch 0.3s ease-out;
 }
 
@@ -3350,11 +3371,11 @@ body.mode-kaneda .profile-photo {
     box-shadow: 6px 6px 0 var(--hard-shadow);
 }
 
-body.mode-kaneda :is(.blog-card, .project-card, .latest-project-card) {
+body.mode-kaneda :is(.blog-card, .project-card) {
     box-shadow: 5px 5px 0 var(--hard-shadow);
 }
 
-body.mode-kaneda :is(.blog-card, .project-card, .latest-project-card):hover {
+body.mode-kaneda :is(.blog-card, .project-card):hover {
     box-shadow: 9px 9px 0 var(--paint-low), 0 0 20px rgba(93, 255, 166, 0.25);
 }
 

@@ -357,12 +357,18 @@ body.mode-retro .nav-link.active {
 }
 
 /* Home page layout */
-/* Photo floats left so the text wraps around and then under it.
+/* Photo floats left with the text beside it.
    flow-root keeps the float contained inside the section. */
 .home-body {
     display: flow-root;
     container-type: inline-size;
     max-width: 720px;   /* keeps lines at a readable ~70 characters on wide screens */
+}
+
+/* The text is its own block beside the photo, so a long passage stays in
+   a clean column instead of wrapping under the photo. */
+.home-body .section-content {
+    display: flow-root;
 }
 
 /* One paragraph gap everywhere, equal to one line of text (18px x 1.8),
@@ -404,7 +410,9 @@ body.mode-retro .nav-link.active {
     }
 }
 
-@container (max-width: 620px) {
+/* The About photo is wider, so it stacks sooner to leave the text column
+   at least ~360px. */
+@container (max-width: 680px) {
     .profile-photo-wrap:has(.about-photo) {
         float: none;
         width: fit-content;

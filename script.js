@@ -761,7 +761,11 @@ function applyVisualMode(modeName) {
 
     // Update display and active button
     vmDisplay.textContent = mode.name;
-    vmBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.mode === modeName));
+    vmBtns.forEach(btn => {
+        const selected = btn.dataset.mode === modeName;
+        btn.classList.toggle('active', selected);
+        btn.setAttribute('aria-pressed', String(selected));
+    });
 
     localStorage.setItem('visualMode', modeName);
 
@@ -988,9 +992,11 @@ window.onYouTubeIframeAPIReady = function () {
                 if (e.data === YT.PlayerState.PLAYING) {
                     audioIsPlaying = true;
                     audioPlayBtn.textContent = '⏸';
+                    audioPlayBtn.setAttribute('aria-label', 'Pause');
                 } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
                     audioIsPlaying = false;
                     audioPlayBtn.textContent = '▶';
+                    audioPlayBtn.setAttribute('aria-label', 'Play');
                 }
                 if (e.data === YT.PlayerState.ENDED) {
                     loadTrack((currentTrackIdx + 1) % AUDIO_TRACKS.length, 'next');

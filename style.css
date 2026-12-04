@@ -201,6 +201,13 @@ body.mode-neon {
     backdrop-filter: blur(10px);
 }
 
+/* Panel titles are real headings (h2) for screen readers; drop the browser's
+   heading margin so they sit exactly where the old divs did */
+.nav-header,
+.player-header {
+    margin-top: 0;
+}
+
 .nav-header {
     font-family: 'Orbitron', sans-serif;
     font-weight: 700;

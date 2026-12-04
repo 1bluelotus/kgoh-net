@@ -25,7 +25,7 @@ The challenge wasn't writing about Yamamoto. It was designing *for* him.
 Yohji Yamamoto's work is defined by deconstruction, asymmetry, and a severe monochrome palette. His garments reject conventional beauty in favor of something more unsettling and more honest. Translating that sensibility into print editorial design — a medium with its own conventions around hierarchy, legibility, and flow — was the central tension of the project.
 
 <div class="cs-img-wrap" data-caption="Spread 2 — Who is Yohji Yamamoto?">
-<img src="/yamamoto-spread2.png" alt="Yamamoto editorial spread 2 — Who is Yohji Yamamoto?" class="cs-img" />
+<img src="/yamamoto-spread2.png" alt="Yamamoto editorial spread 2 — Who is Yohji Yamamoto?" class="cs-img" tabindex="0" role="button" aria-label="Enlarge image: Yamamoto editorial spread 2 — Who is Yohji Yamamoto?" />
 </div>
 
 ---
@@ -39,8 +39,8 @@ The first was Yamamoto himself. Seminal collections — 1977's Y's, the 2003 Y-3
 The second was fashion editorial design. I studied the magazines that cover Yamamoto's work — from *Vogue* at the mainstream end to the more avant-garde *System* — paying close attention to layout, hierarchy, and how each publication adapted its visual language to the designer it was featuring. No two issues of *System* look the same. That adaptability was the lesson.
 
 <div class="cs-img-pair" data-caption="Research reference materials, magazine spreads">
-<img src="/yamamoto-system.png" alt="System magazine cover" class="cs-img" />
-<img src="/yamamoto-vogue.png" alt="Vogue magazine cover" class="cs-img" />
+<img src="/yamamoto-system.png" alt="System magazine cover" class="cs-img" tabindex="0" role="button" aria-label="Enlarge image: System magazine cover" />
+<img src="/yamamoto-vogue.png" alt="Vogue magazine cover" class="cs-img" tabindex="0" role="button" aria-label="Enlarge image: Vogue magazine cover" />
 </div>
 
 ---
@@ -60,7 +60,7 @@ The logo development happened almost entirely by hand. Typefaces were printed on
 There's something appropriate about using analog methods to design for a man who built a career on the handmade and the imperfect.
 
 <div class="cs-img-wrap" data-caption="Tracing paper sketches, typeface iteration sheets">
-<img src="/yamamoto-sketches.png" alt="Tracing paper sketches and typeface iteration sheets for Yamamoto logo" class="cs-img" />
+<img src="/yamamoto-sketches.png" alt="Tracing paper sketches and typeface iteration sheets for Yamamoto logo" class="cs-img" tabindex="0" role="button" aria-label="Enlarge image: Tracing paper sketches and typeface iteration sheets for Yamamoto logo" />
 </div>
 
 Once a direction emerged from the sketches, the logo was brought into Illustrator, refined, and presented to stakeholders for approval before the layout work began.
@@ -78,7 +78,7 @@ Each iteration of the full layout was developed to mid-fidelity in InDesign and 
 **Typographic legibility** — font scales were adjusted across multiple rounds to ensure the brutalist aesthetic didn't come at the cost of readability. Yamamoto's work is challenging, but it's never inaccessible.
 
 <div class="cs-img-wrap" data-caption="Spread 3 — Y's">
-<img src="/yamamoto-spread3.png" alt="Yamamoto editorial spread 3 — Y's (2018–2023)" class="cs-img" />
+<img src="/yamamoto-spread3.png" alt="Yamamoto editorial spread 3 — Y's (2018–2023)" class="cs-img" tabindex="0" role="button" aria-label="Enlarge image: Yamamoto editorial spread 3 — Y's (2018–2023)" />
 </div>
 
 ---

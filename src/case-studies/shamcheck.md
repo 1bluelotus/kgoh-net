@@ -15,7 +15,7 @@ ShamCheck lets users submit a suspicious message — via screenshot or text — 
 I served as the primary UX contributor on the web product, designing the core interactive components and user flows that the mobile app was later built from. I also owned the mobile app store presence end-to-end — icon design, store copy, screenshots, and submission across iOS and Android.
 
 <div class="cs-img-wrap" data-caption="Core scan interface">
-<img src="/shamcheck-scan-interface.png" alt="ShamCheck core scan interface" class="cs-img" />
+<img src="/shamcheck-scan-interface.png" alt="ShamCheck core scan interface" class="cs-img" tabindex="0" role="button" aria-label="Enlarge image: ShamCheck core scan interface" />
 </div>
 
 ---
@@ -34,7 +34,7 @@ Early research into the target demographic surfaced a key insight: older users t
 To bring these categories to life in a way that felt approachable rather than clinical, I designed an educational feature built around interactive trading cards — one per sham type. The format borrowed from a tactile, collectible reference object that the target demographic already understood intuitively. The result was an educational layer that invited exploration rather than demanding attention.
 
 <div class="cs-img-wrap" data-caption="Trading cards feature">
-<img src="/shamcheck-trading-cards.png" alt="ShamCheck trading cards feature showing sham type categories" class="cs-img" />
+<img src="/shamcheck-trading-cards.png" alt="ShamCheck trading cards feature showing sham type categories" class="cs-img" tabindex="0" role="button" aria-label="Enlarge image: ShamCheck trading cards feature showing sham type categories" />
 </div>
 
 ---
@@ -48,7 +48,7 @@ Early explorations tried various input methods for submitting a suspicious messa
 The redesign centered on a single insight: just let them paste it. Drop a screenshot into a chat box, get an immediate scan and comprehensive breakdown. No forms, no steps, no decisions to make before they get an answer. Further context is optional, not required. The result is an interaction that matches the emotional state of the user — fast, direct, and low-effort at a high-stress moment.
 
 <div class="cs-img-wrap" data-caption="Clarification system">
-<img src="/shamcheck-clarification.png" alt="ShamCheck clarification system showing scan results and analysis" class="cs-img" />
+<img src="/shamcheck-clarification.png" alt="ShamCheck clarification system showing scan results and analysis" class="cs-img" tabindex="0" role="button" aria-label="Enlarge image: ShamCheck clarification system showing scan results and analysis" />
 </div>
 
 **Clarification system**
@@ -65,7 +65,7 @@ Competitive research across the app store category revealed two consistent gaps:
 I wrote the final store listing copy for both App Store and Google Play around those two findings, then designed the app icon through multiple iterations and produced all production assets — iOS via Apple Icon Composer, Android as clean compound-path SVGs for VectorDrawable compatibility. The six-slide screenshot story arc was exported via a Playwright-based pipeline across four platform targets, and I coordinated the full submission process through App Store Connect and Google Play Console.
 
 <div class="cs-img-wrap" data-caption="App icon + store screenshots">
-<img src="/shamcheck-app-store.png" alt="ShamCheck app icon and App Store screenshots" class="cs-img" />
+<img src="/shamcheck-app-store.png" alt="ShamCheck app icon and App Store screenshots" class="cs-img" tabindex="0" role="button" aria-label="Enlarge image: ShamCheck app icon and App Store screenshots" />
 </div>
 
 ---

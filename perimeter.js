@@ -71,7 +71,11 @@
     let kick = 0, muzzleFlash = 0;
     let shells = [];
     let mouseX = -999, mouseY = -999;
+    let keyAim = false;        // aiming with the arrow keys instead of the mouse
+    let keyTarget = null;      // the hostile the arrow keys have locked onto
+    let launchedFrom = null;   // the PLAY link, to hand focus back on exit
     let time = 0, lastFrame = 0;
+    let gridTime = 0, calm = 0;   // grid drift clock, and seconds since play last ran
     let accent = [0, 255, 255];
 
     // ---------- Layout / projection ----------
@@ -152,12 +156,16 @@
     }
 
     function finishExit() {
+        // if focus was still in the game, hand it back to the PLAY link it came from
+        const focusInGame = root.contains(document.activeElement) || document.activeElement === document.body;
         state = 'offline';
         m = 0;
         resetGame();
         root.hidden = true;
         unlockPageScroll();
         document.body.classList.remove('pm-active');   // content column fades back in
+        if (focusInGame && launchedFrom && document.contains(launchedFrom)) launchedFrom.focus({ preventScroll: true });
+        launchedFrom = null;
     }
 
     // ---------- Game flow ----------
@@ -253,7 +261,17 @@
         $('pm-final-best').textContent = pad(best, 6);
         $('pm-new-best').hidden = !isBest;
         updateHud();
-        setTimeout(() => state === 'over' && showPanel('over'), 900);   // let the breach explosion play first
+        setTimeout(() => {   // let the breach explosion play first
+            if (state !== 'over') return;
+            showPanel('over');
+            focusInGame($('pm-retry-btn'));
+        }, 900);
+    }
+
+    // Keyboard focus follows the panels: onto RESUME or RETRY when one opens,
+    // and back onto the game when play carries on, so the game's keys keep working
+    function focusInGame(el) {
+        if (root.contains(document.activeElement)) el.focus({ preventScroll: true });
     }
 
     function pause() {
@@ -262,6 +280,7 @@
         document.body.classList.remove('pm-running');
         Reticle.lock(null);
         showPanel('pause');
+        focusInGame($('pm-resume-btn'));
     }
 
     function resume() {
@@ -269,7 +288,9 @@
         state = 'playing';
         document.body.classList.add('pm-running');
         Reticle.color(TYPES[ammo].color);
+        const hadFocus = root.contains(document.activeElement);
         showPanel(null);
+        if (hadFocus) root.focus({ preventScroll: true });
     }
 
     // ---------- Input ----------
@@ -419,12 +440,42 @@
     addEventListener('mousemove', e => {
         mouseX = e.clientX;
         mouseY = e.clientY;
+        keyAim = false;   // the mouse takes over aiming again
     }, { passive: true });
 
-    addEventListener('keydown', e => {
+    // Keyboard aiming: the arrow keys step the lock to the next hostile left or
+    // right of the current one (starting from the nearest), and Space fires at it
+    function onField() {
+        return enemies.filter(e => e.sx !== undefined);
+    }
+    function nearestHostile() {
+        return onField().reduce((a, e) => (!a || e.d < a.d ? e : a), null);
+    }
+    function stepTarget(dir) {
+        const field = onField().sort((a, b) => a.sx - b.sx);
+        if (!field.length) return;
+        const i = field.indexOf(keyTarget);
+        keyTarget = i < 0 ? nearestHostile() : field[(i + dir + field.length) % field.length];
+        keyAim = true;
+    }
+    function fireAtTarget() {
+        if (!enemies.includes(keyTarget) || keyTarget.sx === undefined) keyTarget = nearestHostile();
+        keyAim = true;
+        if (keyTarget) fire(keyTarget.sx, keyTarget.sy);
+    }
+
+    // The game's keys only act while focus is inside the game (WCAG 2.1.4), so
+    // they never fire while you're typing or tabbing elsewhere on the page
+    root.addEventListener('keydown', e => {
         if (e.metaKey || e.ctrlKey || e.altKey || state === 'offline') return;
         if (state === 'playing' && e.code in KEYS) {
             setAmmo(KEYS[e.code]);
+            e.preventDefault();
+        } else if (state === 'playing' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
+            stepTarget(e.code === 'ArrowRight' ? 1 : -1);
+            e.preventDefault();
+        } else if (state === 'playing' && e.code === 'Space') {
+            fireAtTarget();
             e.preventDefault();
         } else if (e.code === 'Escape' || e.code === 'KeyP') {
             if (state === 'playing') pause();
@@ -436,11 +487,16 @@
     slots.forEach((s, i) => s.addEventListener('click', () => state === 'playing' && setAmmo(i)));
 
     for (const id of ['pm-start-btn', 'pm-retry-btn', 'pm-restart-btn']) {
-        $(id).addEventListener('click', e => {
-            e.currentTarget.blur();
+        $(id).addEventListener('click', () => {
+            root.focus({ preventScroll: true });   // the game keeps focus while it runs
             newGame();
         });
     }
+
+    // Tabbing out of the game mid-wave pauses it, since its keys stop working there
+    root.addEventListener('focusout', e => {
+        if (e.relatedTarget && !root.contains(e.relatedTarget)) pause();
+    });
     $('pm-resume-btn').addEventListener('click', resume);
 
     if (EMBEDDED) {
@@ -450,7 +506,9 @@
             const play = e.target.closest('[data-perimeter-launch]');
             if (play && state === 'offline' && canEmbed()) {
                 e.preventDefault();
-                play.blur();
+                launchedFrom = play;
+                root.hidden = false;
+                root.focus({ preventScroll: true });   // hold focus in the game while it builds
                 launch();
             }
         });
@@ -497,11 +555,20 @@
         if (state === 'paused') return;   // freeze everything, including the grid drift
         time += dt;
 
+        // The grid drifts toward you during play. On the briefing and game-over
+        // screens it eases to a stop after 5 seconds, and under reduced motion
+        // it never drifts (WCAG 2.2.2).
+        calm = state === 'playing' ? 0 : calm + dt;
+        const gridSpeed = reduceMotion ? 0 : state === 'playing' ? 1 : clamp(5 - calm, 0, 1);
+        gridTime += dt * gridSpeed;
+
         if (state === 'booting') {
             m = Math.min(1, m + dt / (reduceMotion ? 0.3 : BOOT_SECS));
             if (m === 1) {
                 state = 'briefing';
                 showPanel('start');
+                // launched from PLAY: keyboard users land on ENGAGE, not back at the top of the page
+                if (launchedFrom) $('pm-start-btn').focus({ preventScroll: true });
             }
         } else if (state === 'shutdown') {
             m = Math.max(0, m - dt / (reduceMotion ? 0.2 : DEREZ_SECS));
@@ -523,8 +590,10 @@
         for (const t of tracers) t.life -= dt * 8;
         tracers = tracers.filter(t => t.life > 0);
 
-        // cannon tracks the mouse with a little weight
-        const want = aimAt(mouseX, mouseY);
+        // cannon tracks the mouse (or the arrow-key target) with a little weight
+        if (keyTarget && !enemies.includes(keyTarget)) keyTarget = null;
+        const aimed = keyAim && keyTarget && keyTarget.sx !== undefined;
+        const want = aimed ? aimAt(keyTarget.sx, keyTarget.sy) : aimAt(mouseX, mouseY);
         const ease = Math.min(1, dt * 14);
         yaw += (want.yaw - yaw) * ease;
         pitch += (want.pitch - pitch) * ease;
@@ -576,8 +645,8 @@
             if (state !== 'playing') return;   // that breach ended the game
         }
 
-        // clamp the reticle onto whatever hostile is under the mouse
-        const hovered = enemyAt(mouseX, mouseY);
+        // clamp the reticle onto the arrow-key target, or whatever hostile is under the mouse
+        const hovered = keyAim ? (enemies.includes(keyTarget) && keyTarget.sx !== undefined ? keyTarget : null) : enemyAt(mouseX, mouseY);
         if (hovered) {
             const r = hovered.r * 1.1;
             Reticle.lock({ left: hovered.sx - r, top: hovered.sy - r, width: r * 2, height: r * 2 });
@@ -658,7 +727,7 @@
 
         // cross lines, drifting slowly toward the player
         const step = 0.5;
-        const drift = (time * 0.35) % step;
+        const drift = (gridTime * 0.35) % step;
         for (let d = nearD + step - drift; d <= GRID_FAR; d += step) {
             const y = groundY(d);
             if (y > H) continue;

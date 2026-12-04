@@ -8,6 +8,9 @@
 }
 
 .pm-root[hidden] { display: none; }
+/* The game area takes focus so its keys only act while you're playing it;
+   it isn't a control, so it shows no ring */
+.pm-root:focus { outline: none; }
 
 #pm-canvas {
     position: fixed;

@@ -955,6 +955,14 @@ document.querySelectorAll('.latest-project-card').forEach(function (card) {
         closeBtn.focus({ preventScroll: true });
     });
 
+    // Case-study images are buttons for keyboard users: Enter or Space opens them
+    document.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.cs-body .cs-img')) {
+            e.preventDefault();
+            e.target.click();
+        }
+    });
+
     closeBtn.addEventListener('click', close);
     img.addEventListener('click', close);
     backdrop.addEventListener('click', (e) => {
@@ -968,6 +976,25 @@ document.querySelectorAll('.latest-project-card').forEach(function (card) {
             closeBtn.focus();
         }
     });
+})();
+
+
+// Hover captions (Photos, case studies): Esc tucks the caption away until the
+// pointer moves on to another image (WCAG 1.4.13)
+(function () {
+    let captionHost = null;
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') document.documentElement.classList.add('captions-dismissed');
+    });
+    // Moving the pointer or keyboard focus to another image brings captions back
+    function enterHost(e) {
+        const host = e.target.closest('.masonry-item, .cs-img-wrap, .cs-img-pair');
+        if (host === captionHost) return;
+        captionHost = host;
+        document.documentElement.classList.remove('captions-dismissed');
+    }
+    document.addEventListener('mouseover', enterHost);
+    document.addEventListener('focusin', enterHost);
 })();
 
 // ========================

@@ -1,5 +1,5 @@
 {# PERIMETER minigame. Set pm_mode = "page" or "embedded" before including. #}
-<div id="pm-root" class="pm-root" data-pm-mode="{{ pm_mode }}"{% if pm_mode == "embedded" %} hidden{% endif %}>
+<div id="pm-root" class="pm-root" tabindex="-1" data-pm-mode="{{ pm_mode }}"{% if pm_mode == "embedded" %} hidden{% endif %}>
     <!-- Enemy shapes, shared by the legend and the ammo slots -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <defs>
@@ -52,6 +52,7 @@
             <li style="--ammo:#8f7bff"><svg><use href="#pm-shape-3"/></svg><kbd>F</kbd><span>HIVE</span><small>SPLITTER</small></li>
         </ul>
         <p class="pm-controls">AIM: MOUSE &nbsp;//&nbsp; FIRE: CLICK &nbsp;//&nbsp; AMMO: A S D F &nbsp;//&nbsp; PAUSE: ESC</p>
+        <p class="pm-controls">NO MOUSE? TARGET: &larr; &rarr; &nbsp;//&nbsp; FIRE: SPACE</p>
         <div class="pm-actions">
             <button type="button" class="pm-btn" id="pm-start-btn">ENGAGE</button>
             <a href="/projects/" class="pm-btn pm-exit">EXIT</a>

@@ -448,10 +448,12 @@ body.mode-retro .nav-link.active {
     opacity: 0.7;
 }
 
+/* Inline links are underlined, not marked by colour alone (WCAG 1.4.1) */
 .now-link-line a,
 .project-card-desc a {
     color: var(--accent-color);
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
     transition: opacity 0.2s ease;
 }
 
@@ -597,7 +599,7 @@ body.mode-retro .nav-link.active {
     font-size: 10px;
     letter-spacing: 2px;
     text-transform: uppercase;
-    opacity: 0.5;
+    opacity: var(--dim-text-opacity);
     padding-bottom: 12px;
     margin-bottom: 14px;
     border-bottom: 1px solid var(--border-color);
@@ -846,7 +848,7 @@ body.mode-retro .nav-link.active {
 .coming-soon-btn {
     position: relative;
     cursor: default;
-    opacity: 0.45;
+    opacity: var(--dim-text-opacity);
 }
 
 .coming-soon-btn:hover {
@@ -886,7 +888,7 @@ body.mode-retro .nav-link.active {
 
 .masonry-item {
     break-inside: avoid;
-    margin-bottom: 12px;
+    margin: 0 0 12px;
     overflow: hidden;
     transition: box-shadow 0.3s ease;
     position: relative;
@@ -909,8 +911,8 @@ body.mode-retro .nav-link.active {
     transform: scale(1.02);
 }
 
-.masonry-item[data-caption]::after {
-    content: attr(data-caption);
+/* Photo captions are real text (read by screen readers), shown on hover */
+.masonry-item .hover-caption {
     position: absolute;
     bottom: 0;
     left: 0;
@@ -925,8 +927,15 @@ body.mode-retro .nav-link.active {
     pointer-events: none;
 }
 
-.masonry-item[data-caption]:hover::after {
+.masonry-item:hover .hover-caption {
     opacity: 1;
+}
+
+/* Esc tucks a hover caption away until the pointer moves to another image
+   (WCAG 1.4.13: content shown on hover can be dismissed) */
+.captions-dismissed .hover-caption,
+.captions-dismissed [data-caption]::after {
+    opacity: 0 !important;
 }
 
 /* Right HUD Panel — stacks music player + display mode */
@@ -1591,7 +1600,7 @@ body.mode-neon .nav-link.active .nav-icon {
 
 .resume-sk-label {
     color: var(--text-color);
-    opacity: 0.5;
+    opacity: var(--dim-text-opacity);
 }
 
 .resume-entry {
@@ -1614,6 +1623,20 @@ body.mode-neon .nav-link.active .nav-icon {
     font-size: 17px;
     font-weight: 700;
     color: var(--heading-color);
+}
+
+/* Resume section and entry titles are real headings (h3, h4) so screen readers
+   can jump between them; these keep them looking as they did as plain text */
+h3.resume-section-label {
+    margin-top: 0;
+}
+
+h4.resume-entry-title {
+    margin: 0;
+}
+
+.resume-entry-title a {
+    color: inherit;
 }
 
 .resume-link {
@@ -1764,7 +1787,8 @@ body.mode-neon .nav-link.active .nav-icon {
 
 .cs-subtitle a {
     color: var(--accent-color);
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
     transition: opacity 0.2s ease;
 }
 
@@ -1794,7 +1818,7 @@ body.mode-neon .nav-link.active .nav-icon {
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 2px;
-    opacity: 0.5;
+    opacity: var(--dim-text-opacity);
 }
 
 .cs-meta-val {
@@ -1875,8 +1899,12 @@ body.mode-neon .nav-link.active .nav-icon {
 
 .cs-body a {
     color: var(--accent-color);
-    text-decoration: none;
     transition: opacity 0.2s ease;
+}
+
+.cs-body a:not(.cs-ext-link) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .cs-body a:hover {
@@ -2003,6 +2031,19 @@ body.mode-neon .nav-link.active .nav-icon {
 
 .cs-img:hover {
     opacity: 0.85;
+}
+
+/* Case-study images open the viewer from the keyboard too (Enter or Space).
+   The ring sits just inside the image, since the frames clip anything outside,
+   and the caption shows as it does on hover. */
+.cs-body .cs-img:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
+.cs-img-wrap[data-caption]:has(.cs-img:focus-visible)::after,
+.cs-img-pair[data-caption]:has(.cs-img:focus-visible)::after {
+    opacity: 1;
 }
 
 .img-lightbox-backdrop {
@@ -3079,6 +3120,11 @@ html.boot .content {
 }
 
 :root {
+    /* Dimmed secondary text (dates, labels). 0.6 keeps it at 4.5:1 or better
+       against the panels in every theme (WCAG 1.4.3). */
+    --dim-text-opacity: 0.6;
+}
+:root {
     --sweep-tail: 180px;     /* length of the glow trailing behind the line */
 }
 
@@ -3437,7 +3483,7 @@ body.mode-kaneda :is(.section-header h1, .section-header h2) {
     text-shadow: 4px 4px 0 var(--paint-low);
 }
 
-body.mode-kaneda :is(.content h3, .cs-body h2) {
+body.mode-kaneda :is(.content h3:not(.resume-section-label), .cs-body h2) {
     color: #ffffff;
     text-shadow: 2px 2px 0 var(--paint-low);
 }

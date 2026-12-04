@@ -347,6 +347,20 @@ function unlockPageScroll() {
     lockedScrollY = null;
 }
 
+// While the drawer is open, everything outside it is inert, so Tab and screen
+// readers stay inside the drawer instead of wandering into the page behind it
+function setOutsideDrawerInert(on) {
+    const keep = new Set();
+    [hudNav, drawerClose].forEach(el => {
+        for (let n = el; n && n !== document.body; n = n.parentElement) keep.add(n);
+    });
+    keep.forEach(node => {
+        for (const sib of node.parentElement.children) {
+            if (!keep.has(sib) && sib.tagName !== 'SCRIPT') sib.inert = on;
+        }
+    });
+}
+
 function openDrawer() {
     clearTimeout(drawerCloseTimer);
     hudNav.classList.add('drawer-open');
@@ -354,15 +368,25 @@ function openDrawer() {
     drawerBackdrop.classList.add('visible');
     drawerToggle.setAttribute('aria-expanded', 'true');
     lockPageScroll();
+    setOutsideDrawerInert(true);
+    drawerClose.focus({ preventScroll: true });
 }
 
 function closeDrawer() {
     clearTimeout(drawerCloseTimer);
+    const focusWasInside = hudNav.contains(document.activeElement) || document.activeElement === drawerClose;
     hudNav.classList.remove('drawer-open');
     drawerClose.classList.remove('drawer-open');
     drawerBackdrop.classList.remove('visible');
     drawerToggle.setAttribute('aria-expanded', 'false');
+    setOutsideDrawerInert(false);
     unlockPageScroll();
+    if (headingFocusPending) {
+        headingFocusPending = false;
+        if (focusWasInside) focusPageHeading();
+    } else if (focusWasInside) {
+        drawerToggle.focus({ preventScroll: true });
+    }
 }
 
 drawerToggle.addEventListener('click', openDrawer);
@@ -384,7 +408,11 @@ function placeDisplayModeCard(isMobile) {
 }
 
 placeDisplayModeCard(mobileBreakpoint.matches);
-mobileBreakpoint.addEventListener('change', (e) => placeDisplayModeCard(e.matches));
+mobileBreakpoint.addEventListener('change', (e) => {
+    placeDisplayModeCard(e.matches);
+    // Widening past mobile with the drawer open would leave the page inert
+    if (!e.matches && hudNav.classList.contains('drawer-open')) closeDrawer();
+});
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && hudNav.classList.contains('drawer-open')) closeDrawer();
@@ -496,6 +524,24 @@ function rememberScroll() {
     history.replaceState({ y }, '');
 }
 
+// After a page swap, focus moves to the new page's heading, so keyboard users
+// start from the top of it and screen readers announce where they are. If the
+// mobile drawer is still open (it closes once the arrow arrives), the heading
+// is inert until then, so the drawer hands focus over as it closes.
+let headingFocusPending = false;
+
+function focusPageHeading() {
+    const heading = document.querySelector('main .section.active :is(h1, h2)');
+    if (!heading) return;
+    if (hudNav.classList.contains('drawer-open')) {
+        headingFocusPending = true;
+        return;
+    }
+    heading.setAttribute('tabindex', '-1');
+    heading.setAttribute('data-page-heading', '');
+    heading.focus({ preventScroll: true });
+}
+
 // Move to a path inside the site. Back and Forward use showPath directly, so going
 // back never adds another history entry. If a page can't be fetched, fall back to
 // an ordinary page load.
@@ -510,6 +556,7 @@ async function navigate(path) {
     if (window.location.pathname !== path) history.pushState(null, '', path);
     if (lockedScrollY !== null) lockedScrollY = 0;
     window.scrollTo(0, 0);
+    focusPageHeading();
 }
 
 document.addEventListener('click', (e) => {
@@ -533,6 +580,13 @@ window.addEventListener('popstate', async (e) => {
         return;
     }
     window.scrollTo(0, (e.state && e.state.y) || 0);
+    focusPageHeading();
+});
+
+// The skip link jumps past the HUD to the page's heading
+document.querySelector('.skip-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    focusPageHeading();
 });
 
 // A reload or a return from another site picks up where the visitor left off. The
@@ -606,15 +660,35 @@ function endPreview(sectionId) {
 // Hover previews are for mouse users only. On touch, iOS fires these on the tap
 // itself; the lock fading in reads to Safari as hover-revealed content, so it
 // can swallow that first tap, and the stale lock lingers after the drawer closes.
+//
+// A preview stays up while the pointer is anywhere in the nav panel, so it can
+// move onto the pip label or the target bar without them vanishing (WCAG 1.4.13).
+// It ends on hovering something else, leaving the panel, or pressing Escape.
+let previewedSection = null;
+
+function startPreview(sectionId, fromPip) {
+    if (previewedSection) endPreview(previewedSection);
+    previewedSection = sectionId;
+    previewSection(sectionId, fromPip);
+}
+
+function stopPreview() {
+    if (!previewedSection) return;
+    endPreview(previewedSection);
+    previewedSection = null;
+}
+
 if (canHover.matches) {
     navLinks.forEach(link => {
-        link.addEventListener('mouseenter', () => previewSection(link.dataset.section));
-        link.addEventListener('mouseleave', () => endPreview(link.dataset.section));
+        link.addEventListener('mouseenter', () => startPreview(link.dataset.section));
     });
     pipHits.forEach(pip => {
-        pip.addEventListener('mouseenter', () => previewSection(pip.dataset.section, pip));
-        pip.addEventListener('mouseleave', () => endPreview(pip.dataset.section));
+        pip.addEventListener('mouseenter', () => startPreview(pip.dataset.section, pip));
+        // The reticle lets go of the pip as soon as the pointer leaves it
+        pip.addEventListener('mouseleave', () => { if (window.Reticle) window.Reticle.lock(null); });
     });
+    hudNav.addEventListener('mouseleave', stopPreview);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') stopPreview(); });
 }
 
 // A pip goes where its nav link goes. Cmd/Ctrl/Shift and middle clicks open a
@@ -849,13 +923,17 @@ document.querySelectorAll('.latest-project-card').forEach(function (card) {
 (function () {
     const backdrop = document.getElementById('img-lightbox');
     const img = document.getElementById('img-lightbox-img');
+    const closeBtn = document.getElementById('img-lightbox-close');
     let open = false;
+    let returnFocus = null;   // where focus was before the viewer opened
 
     function close() {
         if (!open) return;
         backdrop.classList.remove('visible');
         open = false;
         unlockPageScroll();
+        if (returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
+        returnFocus = null;
         setTimeout(() => {
             if (open) return;   // reopened during the fade
             backdrop.hidden = true;
@@ -868,20 +946,27 @@ document.querySelectorAll('.latest-project-card').forEach(function (card) {
         if (!target) return;
         img.src = target.src;
         img.alt = target.alt;
+        returnFocus = document.activeElement;
         backdrop.hidden = false;
         backdrop.offsetHeight;
         backdrop.classList.add('visible');
         open = true;
         lockPageScroll();
+        closeBtn.focus({ preventScroll: true });
     });
 
-    document.getElementById('img-lightbox-close').addEventListener('click', close);
+    closeBtn.addEventListener('click', close);
     img.addEventListener('click', close);
     backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) close();
     });
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') close();
+        // CLOSE is the viewer's only control, so Tab stays on it while it's open
+        if (e.key === 'Tab' && open) {
+            e.preventDefault();
+            closeBtn.focus();
+        }
     });
 })();
 
@@ -890,7 +975,7 @@ document.querySelectorAll('.latest-project-card').forEach(function (card) {
 // ========================
 const AUDIO_TRACKS = [
     { id: '-yNHlKAzyVA', label: 'TRACK 01' },
-    { id: 'IFTRLijNajg', label: 'TRACK 02' },
+    { id: 'uXXo1YDA9tE', label: 'TRACK 02' },
     { id: 'NgUuQvwwzaU', label: 'TRACK 03' }
 ];
 

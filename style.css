@@ -260,7 +260,9 @@ nav {
 
 .nav-link.active .nav-icon {
     color: var(--accent-color);
-    animation: pulse 2s ease-in-out infinite;
+    /* Two beats when a page opens, then it holds still (moving content
+       must stop within 5 seconds, WCAG 2.2.2) */
+    animation: pulse 2s ease-in-out 2;
 }
 
 body.mode-retro .nav-link.active {
@@ -1047,7 +1049,13 @@ body.mode-retro .nav-link.active {
     height: 36px;
     cursor: pointer;
     transition: all 0.2s ease;
-    opacity: 0.5;
+    opacity: var(--vm-idle-opacity, 0.5);
+}
+
+/* Themes 2 and 3 need a touch more opacity for the idle digits to reach 4.5:1 */
+body.mode-retro,
+body.mode-neon {
+    --vm-idle-opacity: 0.55;
 }
 
 .vm-btn:hover {
@@ -1312,6 +1320,7 @@ body.mode-retro .nav-link.active {
 .pip-label.visible {
     opacity: 1;
     animation: holo-in 0.24s steps(1, end);
+    pointer-events: auto;   /* the pointer can rest on the label without it vanishing (WCAG 1.4.13) */
 }
 
 @keyframes holo-in {
@@ -1323,6 +1332,7 @@ body.mode-retro .nav-link.active {
 
 @media (prefers-reduced-motion: reduce) {
     .pip-label.visible { animation: none; }
+    .nav-link.active .nav-icon { animation: none; }
 }
 
 /* Target Lock Indicator */
@@ -2013,6 +2023,12 @@ body.mode-neon .nav-link.active .nav-icon {
     pointer-events: auto;
 }
 
+/* Closed means gone: the display: flex above would otherwise keep the hidden
+   viewer in the page, and its CLOSE button in the tab order */
+.img-lightbox-backdrop[hidden] {
+    display: none;
+}
+
 .img-lightbox-close {
     position: absolute;
     top: 24px;
@@ -2292,12 +2308,17 @@ body.mode-neon .nav-link.active .nav-icon {
         border-left: var(--border-width) solid var(--border-color);
         box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
         transform: translateX(100%);
-        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+        /* Hidden once the slide-out finishes, so the closed drawer's links
+           leave the tab order; it shows the moment it starts to open */
+        visibility: hidden;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease, visibility 0s linear 0.4s;
         overflow-y: auto;
     }
 
     /* Same floating glow as the tab, only while the drawer is actually on screen */
     .hud-nav.drawer-open {
+        visibility: visible;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease, visibility 0s;
         transform: translateX(0);
         box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 255, 255, 0.5), 0 0 45px rgba(0, 255, 255, 0.22);
     }
@@ -2308,12 +2329,16 @@ body.mode-neon .nav-link.active .nav-icon {
         opacity: 0;
         pointer-events: none;
         transform: translateX(var(--drawer-width));
+        visibility: hidden;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, visibility 0s linear 0.4s;
     }
 
     .drawer-close-tab.drawer-open {
         opacity: 1;
         pointer-events: auto;
         transform: translateX(0);
+        visibility: visible;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, visibility 0s;
     }
 
     .minimap-container {
@@ -2798,6 +2823,50 @@ body.mode-neon .nav-link.active .nav-icon {
 .dock-btn.chamfer[aria-expanded="true"] {
     background: transparent;
     border-color: transparent;
+    outline: none;
+}
+
+/* Keyboard focus: every HUD control gets the same ring in the theme's accent
+   colour. :focus-visible keeps it to keyboard use, so mouse clicks and taps
+   never show it. The selectors are weighted to beat the panel outlines above
+   (the dock's inner outline, the chamfered Weather button's outline: none). */
+.hud-nav .nav-link:focus-visible,
+.hud-dock .dock-btn.dock-btn:focus-visible,
+.right-hud .audio-ctrl-btn:focus-visible,
+.display-mode .vm-btn:focus-visible,
+.social-weapons .weapon-slot:focus-visible,
+.nav-tab:focus-visible,
+.img-lightbox-close:focus-visible,
+.skip-link:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
+/* Skip link: off screen until a keyboard user tabs to it, then it drops in at
+   the top left as a small HUD tag */
+.skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 10000;
+    padding: 8px 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--accent-color);
+    background: var(--panel-bg);
+    border: 1px solid var(--accent-color);
+    text-decoration: none;
+    transform: translateY(calc(-100% - 24px));
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+/* After an in-site link swaps the page, focus moves to its heading so screen
+   readers announce it. The heading isn't a control, so it shows no ring. */
+.section [data-page-heading]:focus {
     outline: none;
 }
 

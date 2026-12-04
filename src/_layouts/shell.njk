@@ -72,6 +72,7 @@
         if (cls) document.body.classList.add(cls);
     })();
     </script>
+    <a class="skip-link" href="#main">[ SKIP TO CONTENT ]</a>
     <div class="boot-overlay" aria-hidden="true">
         <div class="boot-flare"></div>
         <div class="boot-line boot-line-up"></div>
@@ -276,7 +277,7 @@
         </div>
 
         <!-- Main Content Area -->
-        <main class="content">
+        <main class="content" id="main">
 {% include "sections.njk" %}
 
             <!-- Blog posts, the Now page and case studies open here, in the same column -->
@@ -307,7 +308,7 @@
         </div>
 
     <!-- Case study image zoom -->
-    <div id="img-lightbox" class="img-lightbox-backdrop" hidden>
+    <div id="img-lightbox" class="img-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
         <button id="img-lightbox-close" class="img-lightbox-close">[ CLOSE ✕ ]</button>
         <img id="img-lightbox-img" class="img-lightbox-img" src="" alt="" />
     </div>
